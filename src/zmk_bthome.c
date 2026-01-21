@@ -186,6 +186,12 @@ static const struct bt_le_ext_adv_cb bthome_adv_cb = {
     .sent = zmkbthome_adv_sent,
 };
 
+static const struct bt_le_adv_param bthome_adv_param =
+    BT_LE_ADV_PARAM_INIT(BT_LE_ADV_OPT_USE_IDENTITY | BT_LE_ADV_OPT_SCANNABLE,
+                         BT_GAP_ADV_FAST_INT_MIN_2,
+                         BT_GAP_ADV_FAST_INT_MAX_2,
+                         NULL);
+
 static void zmkbthome_button_queue_work_handler(struct k_work *work)
 {
     ARG_UNUSED(work);
@@ -206,7 +212,7 @@ static void zmkbthome_button_queue_work_handler(struct k_work *work)
             return;
         }
 
-        int rc_create = bt_le_ext_adv_create(BT_LE_ADV_NCONN_IDENTITY, &bthome_adv_cb, &bthome_adv);
+        int rc_create = bt_le_ext_adv_create(&bthome_adv_param, &bthome_adv_cb, &bthome_adv);
         if (rc_create != 0 || bthome_adv == NULL)
         {
             LOG_ERR("Failed to create BTHome advertiser in work: %d", rc_create);
