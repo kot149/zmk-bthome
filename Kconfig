@@ -8,6 +8,14 @@ menuconfig ZMK_BTHOME
 
 if ZMK_BTHOME
 
+config ZMK_BTHOME_ADV_SID
+	int "BTHome advertisement set identifier"
+	default 15
+	range 0 15
+	help
+	  Advertisements set identifier for BTHome.
+	  Used to distinguish ZMK pairing and other advertisements from BTHome.
+
 config ZMK_BTHOME_ADV_TIMEOUT
 	int "BTHome advertisements timeout (10ms units)"
 	default 500

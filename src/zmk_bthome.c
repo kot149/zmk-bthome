@@ -9,6 +9,7 @@
 #include <errno.h>
 
 #include <zephyr/bluetooth/bluetooth.h>
+#include <zephyr/bluetooth/gap.h>
 #include <zephyr/bluetooth/uuid.h>
 #include <zephyr/device.h>
 #include <zephyr/devicetree.h>
@@ -182,6 +183,14 @@ static void zmkbthome_adv_sent(struct bt_le_ext_adv *adv, struct bt_le_ext_adv_s
 static struct bt_le_ext_adv *bthome_adv;
 static bool bthome_adv_active;
 
+static const struct bt_le_adv_param bthome_adv_param = {
+    .id = BT_ID_DEFAULT,
+    .sid = CONFIG_ZMK_BTHOME_ADV_SID,
+    .options = BT_LE_ADV_OPT_USE_IDENTITY,
+    .interval_min = BT_GAP_ADV_FAST_INT_MIN_2,
+    .interval_max = BT_GAP_ADV_FAST_INT_MAX_2,
+};
+
 static const struct bt_le_ext_adv_cb bthome_adv_cb = {
     .sent = zmkbthome_adv_sent,
 };
@@ -206,7 +215,7 @@ static void zmkbthome_button_queue_work_handler(struct k_work *work)
             return;
         }
 
-        int rc_create = bt_le_ext_adv_create(BT_LE_ADV_NCONN_IDENTITY, &bthome_adv_cb, &bthome_adv);
+        int rc_create = bt_le_ext_adv_create(&bthome_adv_param, &bthome_adv_cb, &bthome_adv);
         if (rc_create != 0 || bthome_adv == NULL)
         {
             LOG_ERR("Failed to create BTHome advertiser in work: %d", rc_create);
